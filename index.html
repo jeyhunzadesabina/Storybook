@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StoryMagic - AI Children's Stories</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-color: #ff6b9d;
+        --secondary-color: #c44569;
+        --accent-color: #ffd700;
+        --bg-light: #fff8f3;
+        --bg-dark: #1a1a2e;
+        --text-light: #333;
+        --text-dark: #f0f0f0;
+        --border-color: #e0d4c9;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        transition:
+          background-color 0.5s ease,
+          color 0.5s ease;
+        background-color: var(--bg-light);
+        color: var(--text-light);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body.dark-mode {
+        background-color: var(--bg-dark);
+        color: var(--text-dark);
+      }
+
+      /* Animated Background - Light Mode */
+      .bg-clouds {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0.3;
+      }
+
+      .cloud {
+        position: absolute;
+        background: white;
+        border-radius: 100px;
+        opacity: 0.7;
+      }
+
+      .cloud::before,
+      .cloud::after {
+        content: "";
+        position: absolute;
+        background: white;
+        border-radius: 100px;
+      }
+
+      .cloud {
+        width: 100px;
+        height: 40px;
+      }
+
+      .cloud::before {
+        width: 50px;
+        height: 50px;
+        top: -25px;
+        left: 10px;
+      }
+
+      .cloud::after {
+        width: 60px;
+        height: 40px;
+        top: -15px;
+        right: 10px;
+      }
+
+      .cloud1 {
+        top: 10%;
+        left: -100px;
+        animation: float-cloud 20s linear infinite;
+      }
+
+      .cloud2 {
+        top: 20%;
+        left: -150px;
+        animation: float-cloud 25s linear infinite 5s;
+      }
+
+      .cloud3 {
+        top: 30%;
+        left: -120px;
+        animation: float-cloud 30s linear infinite 10s;
+      }
+
+      @keyframes float-cloud {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(calc(100vw + 200px));
+        }
+      }
+
+      /* Animated Background - Dark Mode */
+      .stars-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle 3s infinite;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .moon {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background: #ffd700;
+        border-radius: 50%;
+        top: 30px;
+        right: 50px;
+        box-shadow: -5px 5px 20px rgba(255, 215, 0, 0.3);
+        opacity: 0.9;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 30px;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-icon {
+        font-size: 32px;
+      }
+
+      .theme-toggle {
+        background: rgba(255, 255, 255, 0.3);
+        border: 2px solid white;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        font-weight: 600;
+      }
+
+      .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.5);
+        transform: scale(1.05);
+      }
+
+      /* Main Container */
+      .container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+
+      /* Input Section */
+      .input-section {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 40px;
+        border: 3px solid var(--border-color);
+      }
+
+      body.dark-mode .input-section {
+        background: #2a2a3e;
+        border-color: #404050;
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: var(--secondary-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      #storyPrompt {
+        flex: 1;
+        padding: 15px 20px;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: white;
+        color: var(--text-light);
+        font-family: inherit;
+      }
+
+      body.dark-mode #storyPrompt {
+        background: #3a3a4e;
+        border-color: #505060;
+        color: var(--text-dark);
+      }
+
+      #storyPrompt:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+      }
+
+      #generateBtn {
+        padding: 15px 30px;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+      }
+
+      #generateBtn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 107, 157, 0.3);
+      }
+
+      #generateBtn:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      #generateBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Placeholder Text */
+      .placeholder-text {
+        font-size: 14px;
+        color: #999;
+        margin-top: 10px;
+        font-style: italic;
+      }
+
+      body.dark-mode .placeholder-text {
+        color: #aaa;
+      }
+
+      /* Story Output Section */
+      .output-section {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        border: 3px dashed var(--border-color);
+        display: none;
+        min-height: 300px;
+      }
+
+      body.dark-mode .output-section {
+        background: #2a2a3e;
+        border-color: #404050;
+      }
+
+      .output-section.show {
+        display: block;
+        animation: slideIn 0.5s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .story-content {
+        font-size: 18px;
+        line-height: 1.8;
+        color: var(--text-light);
+        margin-bottom: 20px;
+        font-family: "Georgia", serif;
+      }
+
+      body.dark-mode .story-content {
+        color: var(--text-dark);
+      }
+
+      /* Loading Animation */
+      .loading-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin: 40px 0;
+      }
+
+      .loading-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        animation: bounce 1.4s infinite;
+      }
+
+      .loading-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .loading-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.6;
+        }
+        50% {
+          transform: translateY(-15px);
+          opacity: 1;
+        }
+      }
+
+      /* Sparkling Stars Animation */
+      .sparkle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: var(--accent-color);
+        border-radius: 50%;
+        animation: sparkle-animation 1.5s ease-out forwards;
+      }
+
+      @keyframes sparkle-animation {
+        0% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--tx), var(--ty)) scale(0);
+        }
+      }
+
+      /* Button Actions */
+      .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .btn-secondary {
+        padding: 12px 24px;
+        background: var(--accent-color);
+        color: var(--text-light);
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+      }
+
+      .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Toy Decorations */
+      .toy-decoration {
+        position: fixed;
+        font-size: 40px;
+        opacity: 0.3;
+        animation: float-toy 6s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .toy1 {
+        top: 10%;
+        left: 5%;
+        animation: float-toy 8s ease-in-out infinite;
+        transform: rotate(-15deg);
+      }
+
+      .toy2 {
+        top: 20%;
+        right: 8%;
+        animation: float-toy 7s ease-in-out infinite 1s;
+        transform: rotate(20deg);
+      }
+
+      .toy3 {
+        bottom: 15%;
+        left: 10%;
+        animation: float-toy 9s ease-in-out infinite 2s;
+        transform: rotate(-25deg);
+      }
+
+      .toy4 {
+        bottom: 25%;
+        right: 5%;
+        animation: float-toy 7.5s ease-in-out infinite 1.5s;
+        transform: rotate(15deg);
+      }
+
+      @keyframes float-toy {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-30px) rotate(10deg);
+        }
+      }
+
+      /* Magical Dark Mode Illustration */
+      .magical-illustration {
+        position: absolute;
+        pointer-events: none;
+        opacity: 0.4;
+      }
+
+      body.dark-mode .magical-illustration {
+        opacity: 0.5;
+      }
+
+      .constellation {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+      }
+
+      .star-point {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: #ffd700;
+        border-radius: 50%;
+        box-shadow: 0 0 6px rgba(255, 215, 0, 0.8);
+      }
+
+      .constellation-line {
+        position: absolute;
+        background: linear-gradient(to right, #ffd700, transparent);
+        height: 1px;
+        opacity: 0.3;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        header {
+          flex-direction: column;
+          gap: 15px;
+          padding: 15px;
+        }
+
+        .logo {
+          font-size: 24px;
+        }
+
+        .container {
+          margin: 20px auto;
+        }
+
+        .input-section {
+          padding: 25px;
+        }
+
+        .input-group {
+          flex-direction: column;
+        }
+
+        #generateBtn {
+          width: 100%;
+        }
+
+        .output-section {
+          padding: 25px;
+        }
+
+        .story-content {
+          font-size: 16px;
+        }
+
+        .action-buttons {
+          flex-direction: column;
+        }
+
+        .btn-secondary {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .moon {
+          width: 40px;
+          height: 40px;
+          top: 20px;
+          right: 20px;
+        }
+      }
+
+      /* Loading spinner */
+      .spinner {
+        border: 3px solid rgba(255, 107, 157, 0.1);
+        border-top: 3px solid var(--primary-color);
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <span class="logo-icon">📖✨</span>
+        <span>StoryMagic</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+    </header>
+
+    <div class="bg-clouds" id="bgClouds"></div>
+    <div class="stars-container" id="starsContainer"></div>
+
+    <!-- Toy Decorations -->
+    <div class="toy-decoration toy1">🧸</div>
+    <div class="toy-decoration toy2">🎀</div>
+    <div class="toy-decoration toy3">🎈</div>
+    <div class="toy-decoration toy4">🎪</div>
+
+    <div class="container">
+      <div class="input-section">
+        <div class="section-title">
+          <span>🎨</span>
+          <span>What story would you like?</span>
+        </div>
+        <div class="input-group">
+          <input
+            type="text"
+            id="storyPrompt"
+            placeholder="e.g., A magical fox that makes wishes come true..."
+            maxlength="200"
+          />
+          <button id="generateBtn">Generate Story</button>
+        </div>
+        <div class="placeholder-text">
+          ✨ Let your imagination soar! Tell us the story idea and watch the
+          magic happen.
+        </div>
+      </div>
+
+      <div class="output-section" id="outputSection">
+        <div class="section-title">
+          <span>📚</span>
+          <span>Your Story</span>
+        </div>
+        <div id="storyContainer">
+          <div class="loading-container">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button class="btn-secondary" id="copyBtn">
+            <span>📋</span>
+            <span>Copy Story</span>
+          </button>
+          <button class="btn-secondary" id="newStoryBtn">
+            <span>✨</span>
+            <span>New Story</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ==================== Theme Toggle ====================
+      const themeToggle = document.getElementById("themeToggle");
+      const htmlElement = document.documentElement;
+
+      const savedTheme = localStorage.getItem("theme") || "light";
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+        themeToggle.textContent = "☀️ Light Mode";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("dark-mode");
+        const isDarkMode = document.body.classList.contains("dark-mode");
+        themeToggle.textContent = isDarkMode ? "☀️ Light Mode" : "🌙 Dark Mode";
+        localStorage.setItem("theme", isDarkMode ? "dark" : "light");
+      });
+
+      // ==================== Background Animation ====================
+      function initializeBackground() {
+        const isDarkMode = document.body.classList.contains("dark-mode");
+
+        if (isDarkMode) {
+          initializeStars();
+          initializeMoon();
+          initializeConstellation();
+        } else {
+          initializeClouds();
+        }
+      }
+
+      function initializeClouds() {
+        const bgClouds = document.getElementById("bgClouds");
+        bgClouds.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const cloud = document.createElement("div");
+          cloud.className = `cloud cloud${i + 1}`;
+          bgClouds.appendChild(cloud);
+        }
+      }
+
+      function initializeStars() {
+        const starsContainer = document.getElementById("starsContainer");
+        starsContainer.innerHTML = "";
+        const starCount = 50;
+
+        for (let i = 0; i < starCount; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.animationDelay = Math.random() * 3 + "s";
+          star.style.animationDuration = Math.random() * 2 + 2 + "s";
+          starsContainer.appendChild(star);
+        }
+      }
+
+      function initializeMoon() {
+        const starsContainer = document.getElementById("starsContainer");
+        if (!document.querySelector(".moon")) {
+          const moon = document.createElement("div");
+          moon.className = "moon";
+          starsContainer.appendChild(moon);
+        }
+      }
+
+      function initializeConstellation() {
+        const starsContainer = document.getElementById("starsContainer");
+        if (!document.querySelector(".constellation")) {
+          const constellation = document.createElement("div");
+          constellation.className = "constellation";
+          constellation.style.top = "10%";
+          constellation.style.left = "15%";
+
+          // Create star points
+          const starPositions = [
+            { x: 20, y: 30 },
+            { x: 80, y: 40 },
+            { x: 120, y: 80 },
+            { x: 70, y: 130 },
+            { x: 30, y: 120 },
+          ];
+
+          starPositions.forEach((pos) => {
+            const starPoint = document.createElement("div");
+            starPoint.className = "star-point";
+            starPoint.style.left = pos.x + "px";
+            starPoint.style.top = pos.y + "px";
+            constellation.appendChild(starPoint);
+          });
+
+          // Create connecting lines
+          const lines = [
+            { from: 0, to: 1 },
+            { from: 1, to: 2 },
+            { from: 2, to: 3 },
+            { from: 3, to: 4 },
+            { from: 4, to: 0 },
+          ];
+
+          lines.forEach((line) => {
+            const from = starPositions[line.from];
+            const to = starPositions[line.to];
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+            const lineEl = document.createElement("div");
+            lineEl.className = "constellation-line";
+            lineEl.style.left = from.x + "px";
+            lineEl.style.top = from.y + "px";
+            lineEl.style.width = distance + "px";
+            lineEl.style.transform = "rotate(" + angle + "deg)";
+            lineEl.style.transformOrigin = "0 0";
+            constellation.appendChild(lineEl);
+          });
+
+          starsContainer.appendChild(constellation);
+        }
+      }
+
+      themeToggle.addEventListener("click", () => {
+        setTimeout(initializeBackground, 100);
+      });
+
+      initializeBackground();
+
+      // ==================== Story Generation ====================
+      const storyPromptInput = document.getElementById("storyPrompt");
+      const generateBtn = document.getElementById("generateBtn");
+      const outputSection = document.getElementById("outputSection");
+      const storyContainer = document.getElementById("storyContainer");
+      const copyBtn = document.getElementById("copyBtn");
+      const newStoryBtn = document.getElementById("newStoryBtn");
+
+      let currentStory = "";
+
+      // Sample story templates for demo
+      const storyTemplates = [
+        `Once upon a time, in a magical forest far away, there lived a {character}. Every day, this special creature would {action1}. One sunny morning, something wonderful happened - {event}! The {character} was amazed and decided to explore further. Along the journey, they met {helper} who became their best friend. Together, they faced many challenges, but their bond only grew stronger. The {character} learned that {lesson}. And from that day forward, {character} shared this precious magic with everyone they met, making the whole kingdom shine with joy and wonder. ✨ The End!`,
+
+        `In a cozy little village nestled between rolling hills, a {character} named {name} lived in the most delightful home. {name} had a special gift - they could {ability}. One extraordinary day, {name} discovered {discovery}. Excited and curious, {name} explored this amazing find, uncovering secrets that had been hidden for centuries. With courage and kindness, {name} {action2}. Along the way, {name} made new friends who helped them on their quest. This wonderful adventure taught {name} that {lesson}. The whole village celebrated {name}'s bravery, and {name} became a legend that children would talk about for generations to come. And they all lived happily ever after! 🌟`,
+
+        `Long, long ago, when stars sang and flowers danced, there was a young {character} who dreamed of {dream}. Everyone said it was impossible, but {character} didn't give up. One magical night, {character} met a wise {helper}, who said: "{wisdom}". With new hope in their heart, {character} began their great adventure. They traveled through enchanted forests, crossed sparkling rivers, and climbed mountains that touched the clouds. Along the way, they learned valuable lessons and made wonderful friends. Together, they {action3}! The {character} discovered that {lesson}. This incredible tale spread far and wide, inspiring everyone to follow their dreams and believe in the magic within themselves. And so began the most incredible adventure... ✨`,
+      ];
+
+      function generateAIStory(prompt) {
+        // Simulate AI response with template-based generation
+        const template =
+          storyTemplates[Math.floor(Math.random() * storyTemplates.length)];
+
+        const replacements = {
+          "{character}": [
+            "little dragon",
+            "curious bunny",
+            "brave knight",
+            "mischievous fairy",
+            "wise owl",
+            "playful puppy",
+          ][Math.floor(Math.random() * 6)],
+          "{action1}": [
+            "explore enchanted gardens",
+            "visit the tallest mountains",
+            "swim in crystal rivers",
+            "dance under the moonlight",
+          ][Math.floor(Math.random() * 4)],
+          "{event}": [
+            "a glowing star fell from the sky",
+            "they found a mysterious treasure map",
+            "they met a friend from another world",
+            "they discovered a hidden portal",
+          ][Math.floor(Math.random() * 4)],
+          "{lesson}": [
+            "friendship is the greatest magic of all",
+            "courage comes from within",
+            "kindness makes the world beautiful",
+            "every adventure starts with a single step",
+          ][Math.floor(Math.random() * 4)],
+          "{name}": ["Luna", "Jasper", "Lily", "Oliver", "Sophie", "Felix"][
+            Math.floor(Math.random() * 6)
+          ],
+          "{ability}": [
+            "make flowers bloom with a touch",
+            "speak to animals",
+            "create rainbows",
+            "heal wounded hearts",
+            "paint with starlight",
+          ][Math.floor(Math.random() * 5)],
+          "{discovery}": [
+            "a secret garden",
+            "an ancient book of spells",
+            "a lost city of gold",
+            "a friend who needed help",
+          ][Math.floor(Math.random() * 4)],
+          "{action2}": [
+            "saved the day with creativity",
+            "brought joy to everyone around",
+            "solved the mystery together",
+            "created something truly magical",
+          ][Math.floor(Math.random() * 4)],
+          "{dream}": [
+            "flying to the stars",
+            "helping others",
+            "finding true friendship",
+            "creating beautiful art",
+          ][Math.floor(Math.random() * 4)],
+          "{helper}": [
+            "enchanted spirit",
+            "talking animal",
+            "wise elder",
+            "mysterious stranger",
+          ][Math.floor(Math.random() * 4)],
+          "{wisdom}": [
+            "The greatest treasures are within yourself",
+            "Believe in your dreams",
+            "Magic lives in kindness",
+            "Never stop being curious",
+          ][Math.floor(Math.random() * 4)],
+          "{action3}": [
+            "went on the most amazing adventure",
+            "unlocked the secret of true magic",
+            "touched the hearts of everyone they met",
+            "discovered their true purpose",
+          ][Math.floor(Math.random() * 4)],
+        };
+
+        let story = template;
+        Object.entries(replacements).forEach(([key, value]) => {
+          story = story.replace(key, value);
+        });
+
+        return story;
+      }
+
+      // ==================== Typing Animation ====================
+      function typeStory(text, element) {
+        return new Promise((resolve) => {
+          element.innerHTML = "";
+          let index = 0;
+
+          function typeNextCharacter() {
+            if (index < text.length) {
+              element.innerHTML += text[index];
+
+              // Create sparkle effect on every 10th character
+              if (index % 15 === 0 && index > 0) {
+                createSparkle(element);
+              }
+
+              index++;
+              const typingSpeed = Math.random() * 30 + 20; // 20-50ms per character
+              setTimeout(typeNextCharacter, typingSpeed);
+            } else {
+              resolve();
+              // Scroll story into view
+              outputSection.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+              });
+            }
+          }
+
+          typeNextCharacter();
+        });
+      }
+
+      function createSparkle(element) {
+        const sparkle = document.createElement("div");
+        sparkle.className = "sparkle";
+
+        const rect = element.getBoundingClientRect();
+        const x = Math.random() * rect.width;
+        const y = Math.random() * rect.height;
+
+        sparkle.style.left = x + "px";
+        sparkle.style.top = y + "px";
+        sparkle.style.setProperty("--tx", (Math.random() - 0.5) * 100 + "px");
+        sparkle.style.setProperty("--ty", (Math.random() - 0.5) * 100 + "px");
+
+        element.appendChild(sparkle);
+
+        setTimeout(() => sparkle.remove(), 1500);
+      }
+
+      // ==================== Story Generation Handler ====================
+      generateBtn.addEventListener("click", async () => {
+        const prompt = storyPromptInput.value.trim();
+
+        if (!prompt) {
+          alert("✨ Please write a story idea first!");
+          return;
+        }
+
+        // Show output section
+        outputSection.classList.add("show");
+        storyContainer.innerHTML =
+          '<div class="loading-container"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>';
+
+        // Disable button during generation
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<span class="spinner"></span> Generating...';
+
+        // Simulate AI processing time
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+
+        // Generate story
+        currentStory = generateAIStory(prompt);
+
+        // Create story content element
+        const storyContent = document.createElement("div");
+        storyContent.className = "story-content";
+        storyContainer.innerHTML = "";
+        storyContainer.appendChild(storyContent);
+
+        // Type the story with animation
+        await typeStory(currentStory, storyContent);
+
+        // Re-enable buttons
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate Story";
+      });
+
+      // ==================== Copy Story ====================
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(currentStory).then(() => {
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = "✅ Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+          }, 2000);
+        });
+      });
+
+      // ==================== New Story ====================
+      newStoryBtn.addEventListener("click", () => {
+        storyPromptInput.value = "";
+        outputSection.classList.remove("show");
+        storyContainer.innerHTML = "";
+        currentStory = "";
+        storyPromptInput.focus();
+        window.speechSynthesis.cancel();
+      });
+
+      // ==================== Enter Key Submit ====================
+      storyPromptInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !generateBtn.disabled) {
+          generateBtn.click();
+        }
+      });
+
+      // Focus input on load
+      storyPromptInput.focus();
+    </script>
+  </body>
+</html>
